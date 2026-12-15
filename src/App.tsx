@@ -5,10 +5,9 @@ import AudioPlayer from "./components/AudioPlayer";
 function App() {
   return (
     <>
-      <section id="center">
+      <main id="main">
         <AudioPlayer />
-        <section id="spacer"></section>
-      </section>
+      </main>
     </>
   );
 }
