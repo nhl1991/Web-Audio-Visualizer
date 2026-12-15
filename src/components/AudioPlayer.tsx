@@ -152,12 +152,12 @@ export default function AudioPlayer() {
           Your browser does not support the audio element.
         </audio>
         <span className="player-button-wrapper">
-          <button className="player-button" onClick={() => handleSeek(-10)}><Backward /></button>
-          <button className="player-button" onClick={handleTogglePlay}>
+          <button className="player-button" onClick={() => handleSeek(-10)} aria-label="Rewind 10 seconds"><Backward /></button>
+          <button className="player-button" onClick={handleTogglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
             {isPlaying ? <Pause /> : <Play />}
           </button>
 
-          <button className="player-button" onClick={() => handleSeek(10)}><Forward /></button>
+          <button className="player-button" onClick={() => handleSeek(10)} aria-label="Skip forward 10 seconds"><Forward /></button>
         </span>
         <div>
           <button
@@ -169,6 +169,7 @@ export default function AudioPlayer() {
               audioRef.current.loop = !isRepeat;
               setIsRepeat(!isRepeat);
             }}
+            aria-label="Repeat"
           >
             <Repeat className={isRepeat ? "audio-player-repeat" : ""} />
           </button>
@@ -181,6 +182,7 @@ export default function AudioPlayer() {
               if (!audioRef.current) return;
               audioRef.current.muted = !audioRef.current.muted;
             }}
+            aria-label={muted ? "Unmute" : "Mute"}
           >
             {muted ? <Muted /> : <Volume />}
           </button>
@@ -192,7 +194,10 @@ export default function AudioPlayer() {
             onChange={(e) => {
               if (!audioRef.current) return;
               audioRef.current.volume = Number(e.target.value) / 100;
+              
+              audioRef.current.muted = false;
             }}
+            aria-label="Volume slider"
           />
         </span>
         <input type="file" accept="audio/*" onChange={handleFileChange} />

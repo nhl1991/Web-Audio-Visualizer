@@ -101,7 +101,7 @@ export default function Visualizer({
   return (
     <>
       <canvas id="audio-visualizer" ref={canvasRef} width={800} height={300} />
-      <button id="toggleFullscreen" className="player-button" onClick={handleFullscreen}>
+      <button id="toggleFullscreen" className="player-button" onClick={handleFullscreen} aria-label="Enter fullscreen">
         <Expand />
       </button>
     </>

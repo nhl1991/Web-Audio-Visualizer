@@ -18,6 +18,7 @@ export default function ProgressBar({
           value={currentTime}
           max={duration}
           onChange={(e) => onSeek(Number(e.target.value))}
+          aria-label="Playback position"
         />
         <div id="playback-time">
           <p>{formatTime(currentTime)}</p>
