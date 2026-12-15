@@ -6,6 +6,10 @@ import Music from "../assets/Music";
 import ProgressBar from "./ui/ProgressBar";
 import Repeat from "../assets/Repeat";
 import Visualizer from "./Visualizer";
+import Backward from "../assets/Backward";
+import Forward from "../assets/Forward";
+import Muted from "../assets/Muted";
+import Volume from "../assets/Volume";
 type VisualizerMode =
   | "spectrum"
   | "gradient"
@@ -42,6 +46,7 @@ export default function AudioPlayer() {
       Math.max(0, audio.currentTime + offset),
     );
   };
+  // 재생 버튼
   const handleTogglePlay = async () => {
     const audio = audioRef.current;
 
@@ -90,9 +95,23 @@ export default function AudioPlayer() {
   }, [file]);
 
   return (
-    <article>
-      <div>
-        <span>
+    <>
+      <div id="audio-visualizer-wrapper">
+        <Visualizer
+          getFrequencyData={getFrequencyData}
+          mode={visualizerMode}
+        />
+      </div>
+      <div id="visualizer-mode-wrapper">
+        <ul id="visualizer-mode-list">
+          <li><button onClick={() => setVisualizerMode("spectrum")}>Spectrum</button></li>
+          <li><button onClick={() => setVisualizerMode("gradient")}>Gradient</button></li>
+          <li><button onClick={() => setVisualizerMode("glow")}>Glow</button></li>
+          <li><button onClick={() => setVisualizerMode("mirror")}>Mirror</button></li>
+        </ul>
+      </div>
+      <div id="audio-player-wrapper">
+        <span id="audio-title">
           <Music />
           {file?.name}
         </span>
@@ -103,99 +122,83 @@ export default function AudioPlayer() {
             onSeek={handleSeek}
           />
         )}
-      </div>
-      <audio
-        ref={audioRef}
-        preload="auto"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-        onSeeking={(e) => setCurrentTime(e.currentTarget.currentTime)}
-        onDurationChange={(e) => {
-          const duration = e.currentTarget.duration;
-          setDuration(Number.isFinite(duration) ? duration : 0);
-        }}
-        onLoadStart={() => {
-          setLoading(true);
-        }}
-        onCanPlay={() => setLoading(false)}
-        onError={() => setLoading(false)}
-        onVolumeChange={(e) => {
-          setVolume(e.currentTarget.volume);
-          setMuted(e.currentTarget.muted);
-        }}
-        onEnded={() => setIsPlaying(false)}
-        onEmptied={() => {
-          setCurrentTime(0);
-          setDuration(0);
-          setIsPlaying(false);
-        }}
-      >
-        Your browser does not support the audio element.
-      </audio>
-      <span>
-        <button onClick={() => handleSeek(-10)}>10초 되감기</button>
-        <button className="audio-player-button" onClick={handleTogglePlay}>
-          {isPlaying ? <Pause /> : <Play />}
-        </button>
-
-        <button onClick={() => handleSeek(10)}>10초 빨리감기</button>
-      </span>
-      <div>
-        <button
-          className={
-            `audio-player-button` + (isRepeat ? " audio-player-repeat" : "")
-          }
-          onClick={() => {
-            if (!audioRef.current) return;
-            audioRef.current.loop = !isRepeat;
-            setIsRepeat(!isRepeat);
+        <audio
+          ref={audioRef}
+          preload="auto"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          onSeeking={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          onDurationChange={(e) => {
+            const duration = e.currentTarget.duration;
+            setDuration(Number.isFinite(duration) ? duration : 0);
+          }}
+          onLoadStart={() => {
+            setLoading(true);
+          }}
+          onCanPlay={() => setLoading(false)}
+          onError={() => setLoading(false)}
+          onVolumeChange={(e) => {
+            setVolume(e.currentTarget.volume);
+            setMuted(e.currentTarget.muted);
+          }}
+          onEnded={() => setIsPlaying(false)}
+          onEmptied={() => {
+            setCurrentTime(0);
+            setDuration(0);
+            setIsPlaying(false);
           }}
         >
-          <Repeat />
-        </button>
-        <button
-          onClick={() => {
-            if (!audioRef.current) return;
-            audioRef.current.muted = !audioRef.current.muted;
-          }}
-        >
-          뮤트
-        </button>
-      </div>
-      <span>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={volume * 100}
-          onChange={(e) => {
-            if (!audioRef.current) return;
-            audioRef.current.volume = Number(e.target.value) / 100;
-          }}
-        />
-      </span>
-      <input type="file" accept="audio/*" onChange={handleFileChange} />
-      {loading && <p>Loading...</p>}
+          Your browser does not support the audio element.
+        </audio>
+        <span className="player-button-wrapper">
+          <button className="player-button" onClick={() => handleSeek(-10)}><Backward /></button>
+          <button className="player-button" onClick={handleTogglePlay}>
+            {isPlaying ? <Pause /> : <Play />}
+          </button>
 
-      <button
-        onClick={() => {
-          const data = getFrequencyData();
-          console.log(data ? Array.from(data) : undefined);
-        }}
-      >
-        주파수 데이터 확인
-      </button>
-      <ul id="visualizer-mode-list">
-        <li><button onClick={() => setVisualizerMode("spectrum")}>Spectrum</button></li>
-        <li><button onClick={() => setVisualizerMode("gradient")}>Gradient</button></li>
-        <li><button onClick={() => setVisualizerMode("glow")}>Glow</button></li>
-        <li><button onClick={() => setVisualizerMode("mirror")}>Mirror</button></li>
-      </ul>
-      <Visualizer
-        getFrequencyData={getFrequencyData}
-        mode={visualizerMode}
-      />
-    </article>
+          <button className="player-button" onClick={() => handleSeek(10)}><Forward /></button>
+        </span>
+        <div>
+          <button
+            className=
+            "player-button"
+
+            onClick={() => {
+              if (!audioRef.current) return;
+              audioRef.current.loop = !isRepeat;
+              setIsRepeat(!isRepeat);
+            }}
+          >
+            <Repeat className={isRepeat ? "audio-player-repeat" : ""} />
+          </button>
+
+        </div>
+        <span id="audio-volume-wrapper">
+          <button
+            className="player-button"
+            onClick={() => {
+              if (!audioRef.current) return;
+              audioRef.current.muted = !audioRef.current.muted;
+            }}
+          >
+            {muted ? <Muted /> : <Volume />}
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={muted ? 0 : volume * 100}
+            onChange={(e) => {
+              if (!audioRef.current) return;
+              audioRef.current.volume = Number(e.target.value) / 100;
+            }}
+          />
+        </span>
+        <input type="file" accept="audio/*" onChange={handleFileChange} />
+        {loading && <p>Loading...</p>}
+
+      </div>
+    </>
   );
 }
