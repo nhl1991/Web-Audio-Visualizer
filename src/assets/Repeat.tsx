@@ -1,10 +1,11 @@
-export default function Repeat() {
+export default function Repeat({className} : {className:string}) {
   return (
     <svg
+      id="audio-repeat"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="currentColor"
-      className="audio-player-svg"
+      className={className}
     >
       <path
         fillRule="evenodd"

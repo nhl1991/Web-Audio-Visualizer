@@ -1,10 +1,11 @@
 export default function Play() {
   return (
     <svg
+    
+      id="audio-play"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="currentColor"
-      className="audio-player-svg"
     >
       <path
         fillRule="evenodd"
