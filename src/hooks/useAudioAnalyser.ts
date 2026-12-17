@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useCallback } from "react";
 
 export default function useAudioAnalyser(
   audioRef: React.RefObject<HTMLAudioElement | null>,
@@ -7,6 +7,7 @@ export default function useAudioAnalyser(
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+  const timeDomainDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
 
   const initialize = async () => {
     if (!audioRef.current) return;
@@ -23,10 +24,11 @@ export default function useAudioAnalyser(
 
       // 오디오 주파수 분석
       analyser.fftSize = 256;
-
       analyser.smoothingTimeConstant = 0.8;
       // TODO: Uint8Array 생성
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      timeDomainDataRef.current = new Uint8Array(analyser.fftSize);
       // TODO: AudioContext.resume()
       dataArrayRef.current = dataArray;
       audioContextRef.current = audioContext;
@@ -50,7 +52,15 @@ export default function useAudioAnalyser(
     // 3. 갱신된 배열 반환
     return dataArray;
   };
+  const getTimeDomainData = useCallback(() => {
+    const analyser = analyserRef.current;
+    const dataArray = timeDomainDataRef.current;
+    if (!analyser || !dataArray) return;
 
+    analyser.getByteTimeDomainData(dataArray);
+
+    return dataArray;
+  }, []);
   useEffect(() => {
     return () => {
       // TODO: 생성한 리소스 정리
@@ -71,11 +81,13 @@ export default function useAudioAnalyser(
       sourceRef.current = null;
       analyserRef.current = null;
       dataArrayRef.current = null;
+      timeDomainDataRef.current = null;
     };
   }, []);
 
   return {
     initialize,
     getFrequencyData,
+    getTimeDomainData
   };
 }

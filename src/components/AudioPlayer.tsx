@@ -10,11 +10,7 @@ import Backward from "../assets/Backward";
 import Forward from "../assets/Forward";
 import Muted from "../assets/Muted";
 import Volume from "../assets/Volume";
-type VisualizerMode =
-  | "spectrum"
-  | "gradient"
-  | "glow"
-  | "mirror";
+import type { VisualizerMode } from "../visualizers/types";
 export default function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>("spectrum");
@@ -25,7 +21,7 @@ export default function AudioPlayer() {
   const [isRepeat, setIsRepeat] = useState(false);
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
-  const { initialize, getFrequencyData } = useAudioAnalyser(audioRef);
+  const { initialize, getFrequencyData, getTimeDomainData } = useAudioAnalyser(audioRef);
   const [volume, setVolume] = useState(1);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -99,6 +95,7 @@ export default function AudioPlayer() {
       <div id="audio-visualizer-wrapper">
         <Visualizer
           getFrequencyData={getFrequencyData}
+          getTimeDomainData={getTimeDomainData}
           mode={visualizerMode}
         />
       </div>
@@ -108,6 +105,9 @@ export default function AudioPlayer() {
           <li><button onClick={() => setVisualizerMode("gradient")}>Gradient</button></li>
           <li><button onClick={() => setVisualizerMode("glow")}>Glow</button></li>
           <li><button onClick={() => setVisualizerMode("mirror")}>Mirror</button></li>
+          <li><button onClick={() => setVisualizerMode("circular")}>Circular</button></li>
+          <li><button onClick={() => setVisualizerMode("waveform")}>Waveform</button></li>
+          <li><button onClick={() => setVisualizerMode("particles")}>Particles</button></li>
         </ul>
       </div>
       <div id="audio-player-wrapper">
