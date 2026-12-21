@@ -3,7 +3,8 @@ import type { Particle, VisualizerRenderer } from "../types";
 import updateAndDrawParticles from "./updateAndDrawParticles";
 import createParticle from "./createParticle";
 import type { ParticleConfig } from "./types";
-import { BASS_BIN_COUNT, MAX_PARTICLE_SIZE, MAX_PARTICLES, MAX_SPEED, MIN_SPEED, PEAK_INTENSITY, SILENCE_THRESHOLD } from "./config";
+import { MAX_PARTICLE_SIZE, MAX_PARTICLES, MAX_SPEED, MIN_SPEED, PEAK_INTENSITY, SILENCE_THRESHOLD } from "./config";
+import getBassIntensity from "../../lib/getBassIntensity";
 
 const particleStore = new WeakMap<HTMLCanvasElement, Particle[]>();
 
@@ -12,10 +13,7 @@ export const renderRadial: VisualizerRenderer = ({ ctx, canvas, data }) => {
 
   const centerX = canvas.width / 2;
   const centerY = canvas.height / 2;
-  const bassData = data.slice(0, BASS_BIN_COUNT);
-  const bassSum = bassData.reduce((sum, value) => sum + value, 0);
-  const bassAverage = bassSum / bassData.length;
-  const bassIntensity = bassAverage / 255;
+  const bassIntensity = getBassIntensity(data);
   const spawnCount = Math.ceil(bassIntensity * 30);
   const radius = 60;
 
@@ -29,7 +27,7 @@ export const renderRadial: VisualizerRenderer = ({ ctx, canvas, data }) => {
     const scaledIntensity = Math.min(bassIntensity / PEAK_INTENSITY, 1);
     const speed = Math.max(MIN_SPEED, MAX_SPEED * scaledIntensity);
     const remainingCapacity = MAX_PARTICLES - particles.length;
-    const actualSpawnCount = Math.min(spawnCount, remainingCapacity) * 5;
+    const actualSpawnCount = Math.min(spawnCount, remainingCapacity) * 8;
     const angleStep = (Math.PI * 2) / actualSpawnCount;
     const size = MAX_PARTICLE_SIZE * scaledIntensity;
     const hue = 240 + scaledIntensity * 120;

@@ -1,11 +1,15 @@
+import getBassIntensity from "../lib/getBassIntensity";
+import getSteppedIntensity from "../lib/getSteppedIntensity";
 import type { VisualizerRenderer } from "./types";
 
 export const renderGlow: VisualizerRenderer = ({ ctx, canvas, data }) => {
   const barWidth = canvas.width / data.length;
   const baseY = canvas.height;
+  const bassIntensity = getBassIntensity(data);
+  const steppedIntensity = getSteppedIntensity(bassIntensity);
   ctx.fillStyle = "#a5f3fc";
   ctx.shadowColor = "#22d3ee";
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 30 * steppedIntensity;
   data.forEach((value, index) => {
     const x = index * barWidth;
     const barHeight = (value / 255) * baseY;

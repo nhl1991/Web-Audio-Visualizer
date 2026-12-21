@@ -4,6 +4,7 @@ import updateAndDrawParticles from "./updateAndDrawParticles";
 import createParticle from "./createParticle";
 import type { ParticleConfig } from "./types";
 import getSteppedIntensity from "../../lib/getSteppedIntensity";
+import getBassIntensity from "../../lib/getBassIntensity";
 
 const particleStore = new WeakMap<HTMLCanvasElement, Particle[]>();
 const rotationStore = new WeakMap<HTMLCanvasElement, number>();
@@ -26,8 +27,8 @@ export const renderSpiral: VisualizerRenderer = ({
     particles = [];
     particleStore.set(canvas, particles);
   }
-
-  const scaledIntensity = getSteppedIntensity(data);
+  const bassIntensity = getBassIntensity(data);
+  const scaledIntensity = getSteppedIntensity(bassIntensity);
   const ANGULAR_VELOCITY = 0.1;
   const speed = 2;
   const size = 8;

@@ -1,3 +1,4 @@
+import getBassIntensity from "../lib/getBassIntensity";
 import getGradient from "../lib/getGradient";
 import getSteppedIntensity from "../lib/getSteppedIntensity";
 import type { VisualizerRenderer } from "./types";
@@ -11,8 +12,8 @@ export const renderWaveform: VisualizerRenderer = ({ ctx, canvas, data }) => {
   ctx.lineWidth = 2;
   ctx.lineJoin = "round";
   const gain = 0.5;
-
-  const steppedIntensity = getSteppedIntensity(data);
+  const bassIntensity = getBassIntensity(data);
+  const steppedIntensity = getSteppedIntensity(bassIntensity);
 
   ctx.strokeStyle = getGradient(ctx, canvas.height,steppedIntensity);
   ctx.lineWidth = 2;

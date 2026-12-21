@@ -1,9 +1,11 @@
+import getBassIntensity from "../lib/getBassIntensity";
 import getGradient from "../lib/getGradient";
 import getSteppedIntensity from "../lib/getSteppedIntensity";
 import type { VisualizerRenderer } from "./types";
 
 export const renderGradient: VisualizerRenderer = ({ ctx, canvas, data }) => {
-  const steppedIntensity = getSteppedIntensity(data);
+  const bassIntensity = getBassIntensity(data);
+  const steppedIntensity = getSteppedIntensity(bassIntensity);
 
   ctx.fillStyle = getGradient(ctx, canvas.height, steppedIntensity);
 
