@@ -199,3 +199,32 @@ main {
 canvas:fullscreen {
   object-fit: fill;
 }
+
+
+#particle-mode-list {
+  display: flex;
+  justify-content: space-evenly;
+  list-style: none;
+  padding: 0.5rem;
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0;
+
+  li {
+    flex: 1;
+  }
+
+  button {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--social-bg);
+    cursor: pointer;
+    transition: box-shadow 0.3s;
+  }
+
+  button:hover {
+    box-shadow: var(--shadow);
+  }
+}

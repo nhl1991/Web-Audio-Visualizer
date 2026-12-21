@@ -15,12 +15,13 @@ function getGradient(
   if (cached && cached.height === height && cached.intensity === intensity) {
     return cached.gradient;
   }
+  const hue = 240 + intensity * 120;
 
   const gradient = ctx.createLinearGradient(0, height, 0, 0);
 
-  gradient.addColorStop(0, "#ca38c3");
-  gradient.addColorStop(intensity, "#460fd0");
-  gradient.addColorStop(1, "#32cae4");
+  gradient.addColorStop(0, `hsl(${hue}, 90%, 30%)`);
+  gradient.addColorStop(0.5, `hsl(${hue}, 90%, 50%)`);
+  gradient.addColorStop(1, `hsl(${hue}, 90%, 75%)`);
 
   gradientCache.set(ctx, { gradient, height, intensity });
 

@@ -61,6 +61,11 @@ export default function useAudioAnalyser(
 
     return dataArray;
   }, []);
+  const getIsPlaying = useCallback(() => {
+    const audio = audioRef.current;
+
+    return audio ? !audio.paused && !audio.ended : false;
+  }, [audioRef]);
   useEffect(() => {
     return () => {
       // TODO: 생성한 리소스 정리
@@ -88,6 +93,7 @@ export default function useAudioAnalyser(
   return {
     initialize,
     getFrequencyData,
-    getTimeDomainData
+    getTimeDomainData,
+    getIsPlaying,
   };
 }

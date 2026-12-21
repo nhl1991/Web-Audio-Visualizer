@@ -11,9 +11,11 @@ import Forward from "../assets/Forward";
 import Muted from "../assets/Muted";
 import Volume from "../assets/Volume";
 import type { VisualizerMode } from "../visualizers/types";
+import ModeSelector from "./ui/ModeSelector";
 export default function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>("spectrum");
+  const [visualizerMode, setVisualizerMode] =
+    useState<VisualizerMode>("spectrum");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -21,7 +23,9 @@ export default function AudioPlayer() {
   const [isRepeat, setIsRepeat] = useState(false);
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
-  const { initialize, getFrequencyData, getTimeDomainData } = useAudioAnalyser(audioRef);
+  const [trailEnabled, setTrailEnabled] = useState(false);
+  const { initialize, getFrequencyData, getTimeDomainData, getIsPlaying } =
+    useAudioAnalyser(audioRef);
   const [volume, setVolume] = useState(1);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,18 +34,27 @@ export default function AudioPlayer() {
 
     setFile(file);
   };
+  const handleTrailEnabled = (offset:boolean) => {
+    setTrailEnabled(offset);
+  }
 
   // 오디오 재생 위치를 이동하는 함수
-  const handleSeek = (offset: number) => {
-    const audio = audioRef.current;
+  const seekTo = (time: number) => {
+  const audio = audioRef.current;
+  if (!audio) return;
 
-    if (!audio || !Number.isFinite(audio.duration)) return;
+  audio.currentTime = Math.min(
+    audio.duration,
+    Math.max(0, time)
+  );
+};
 
-    audio.currentTime = Math.min(
-      audio.duration,
-      Math.max(0, audio.currentTime + offset),
-    );
-  };
+const seekBy = (offset: number) => {
+  const audio = audioRef.current;
+  if (!audio) return;
+
+  seekTo(audio.currentTime + offset);
+};
   // 재생 버튼
   const handleTogglePlay = async () => {
     const audio = audioRef.current;
@@ -69,7 +82,7 @@ export default function AudioPlayer() {
     audio.src = url;
 
     const autoPlay = async () => {
-      // void 자체에는 에러 처리 기능이 없음. 
+      // void 자체에는 에러 처리 기능이 없음.
       // 따라서 함수 내부에 try...catch가 없으면 Unhandled Promise Rejection이 발생할 수 있음.
       try {
         await initialize();
@@ -96,20 +109,16 @@ export default function AudioPlayer() {
         <Visualizer
           getFrequencyData={getFrequencyData}
           getTimeDomainData={getTimeDomainData}
+          getIsPlaying={getIsPlaying}
+          trailEnabled={trailEnabled}
           mode={visualizerMode}
         />
       </div>
-      <div id="visualizer-mode-wrapper">
-        <ul id="visualizer-mode-list">
-          <li><button onClick={() => setVisualizerMode("spectrum")}>Spectrum</button></li>
-          <li><button onClick={() => setVisualizerMode("gradient")}>Gradient</button></li>
-          <li><button onClick={() => setVisualizerMode("glow")}>Glow</button></li>
-          <li><button onClick={() => setVisualizerMode("mirror")}>Mirror</button></li>
-          <li><button onClick={() => setVisualizerMode("circular")}>Circular</button></li>
-          <li><button onClick={() => setVisualizerMode("waveform")}>Waveform</button></li>
-          <li><button onClick={() => setVisualizerMode("particles")}>Particles</button></li>
-        </ul>
-      </div>
+      <ModeSelector
+        visualizerMode={visualizerMode}
+        setVisualizerMode={setVisualizerMode}
+        handleTrailEnabled={handleTrailEnabled}
+      />
       <div id="audio-player-wrapper">
         <span id="audio-title">
           <Music />
@@ -119,7 +128,7 @@ export default function AudioPlayer() {
           <ProgressBar
             currentTime={currentTime}
             duration={duration}
-            onSeek={handleSeek}
+            onSeek={seekTo}
           />
         )}
         <audio
@@ -152,18 +161,32 @@ export default function AudioPlayer() {
           Your browser does not support the audio element.
         </audio>
         <span className="player-button-wrapper">
-          <button className="player-button" onClick={() => handleSeek(-10)} aria-label="Rewind 10 seconds"><Backward /></button>
-          <button className="player-button" onClick={handleTogglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
+          <button
+            className="player-button"
+            onClick={() => seekBy(-10)}
+            aria-label="Rewind 10 seconds"
+          >
+            <Backward />
+          </button>
+          <button
+            className="player-button"
+            onClick={handleTogglePlay}
+            aria-label={isPlaying ? "Pause" : "Play"}
+          >
             {isPlaying ? <Pause /> : <Play />}
           </button>
 
-          <button className="player-button" onClick={() => handleSeek(10)} aria-label="Skip forward 10 seconds"><Forward /></button>
+          <button
+            className="player-button"
+            onClick={() => seekBy(10)}
+            aria-label="Skip forward 10 seconds"
+          >
+            <Forward />
+          </button>
         </span>
         <div>
           <button
-            className=
-            "player-button"
-
+            className="player-button"
             onClick={() => {
               if (!audioRef.current) return;
               audioRef.current.loop = !isRepeat;
@@ -173,7 +196,6 @@ export default function AudioPlayer() {
           >
             <Repeat className={isRepeat ? "audio-player-repeat" : ""} />
           </button>
-
         </div>
         <span id="audio-volume-wrapper">
           <button
@@ -194,7 +216,7 @@ export default function AudioPlayer() {
             onChange={(e) => {
               if (!audioRef.current) return;
               audioRef.current.volume = Number(e.target.value) / 100;
-              
+
               audioRef.current.muted = false;
             }}
             aria-label="Volume slider"
@@ -202,7 +224,6 @@ export default function AudioPlayer() {
         </span>
         <input type="file" accept="audio/*" onChange={handleFileChange} />
         {loading && <p>Loading...</p>}
-
       </div>
     </>
   );

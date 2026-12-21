@@ -15,9 +15,13 @@ export default function ProgressBar({
         <input
           type="range"
           id="playback"
-          value={currentTime}
+          min={0}
           max={duration}
-          onChange={(e) => onSeek(Number(e.target.value))}
+          step={0.1}
+          value={currentTime}
+          onChange={(e) => {
+            onSeek(Number(e.currentTarget.value));
+          }}
           aria-label="Playback position"
         />
         <div id="playback-time">

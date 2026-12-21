@@ -5,14 +5,28 @@ export type VisualizerMode =
   | "mirror"
   | "circular"
   | "waveform"
-  | "particles";
+  | "particles"
+  | "random"
+  | "radial"
+  | "spiral";
 
 export interface RendererParams {
   ctx: CanvasRenderingContext2D;
   canvas: HTMLCanvasElement;
   data: Uint8Array<ArrayBuffer>;
+  isPlaying?: boolean;
 }
 
 export type VisualizerRenderer = (
   params: RendererParams
 ) => void;
+
+export interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  life: number;
+  color: string;
+}

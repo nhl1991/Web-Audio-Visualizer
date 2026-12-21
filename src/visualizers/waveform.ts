@@ -1,4 +1,5 @@
 import getGradient from "../lib/getGradient";
+import getSteppedIntensity from "../lib/getSteppedIntensity";
 import type { VisualizerRenderer } from "./types";
 
 export const renderWaveform: VisualizerRenderer = ({ ctx, canvas, data }) => {
@@ -11,7 +12,9 @@ export const renderWaveform: VisualizerRenderer = ({ ctx, canvas, data }) => {
   ctx.lineJoin = "round";
   const gain = 0.5;
 
-  ctx.strokeStyle = getGradient(ctx, canvas.height);
+  const steppedIntensity = getSteppedIntensity(data);
+
+  ctx.strokeStyle = getGradient(ctx, canvas.height,steppedIntensity);
   ctx.lineWidth = 2;
   ctx.lineJoin = "round";
   // TODO 1. 새로운 Path 생성
