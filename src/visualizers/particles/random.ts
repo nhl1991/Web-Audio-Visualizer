@@ -1,19 +1,13 @@
 import type { Particle, VisualizerRenderer } from "../types";
+import { BASS_BIN_COUNT, MAX_PARTICLE_SIZE, MAX_PARTICLES, MAX_SPEED, MIN_SPEED, PEAK_INTENSITY, SILENCE_THRESHOLD } from "./config";
 import createParticle from "./createParticle";
 import shouldRemoveParticle from "./shouldRemoveParticle";
 import type { ParticleConfig } from "./types";
 import updateAndDrawParticles from "./updateAndDrawParticles";
 
 const particleStore = new WeakMap<HTMLCanvasElement, Particle[]>();
-
-const BASS_BIN_COUNT = 64;
-const MIN_SPEED = 1;
-const MAX_SPEED = 4;
-const MAX_PARTICLE_SIZE = 10;
-const MAX_PARTICLES = 100;
-const PEAK_INTENSITY = 0.7;
-const SILENCE_THRESHOLD = 0.1; // 거의 무음
-export const renderRandom: VisualizerRenderer = ({ ctx, canvas, data }) => {
+export const renderRandom: VisualizerRenderer = ({ ctx, canvas, data, isPlaying }) => {
+  if (!isPlaying) return;
   let particles = particleStore.get(canvas);
 
   const centerX = canvas.width / 2;
