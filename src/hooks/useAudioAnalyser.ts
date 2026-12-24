@@ -9,7 +9,7 @@ export default function useAudioAnalyser(
   const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const timeDomainDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
 
-  const initialize = async () => {
+  const initialize = useCallback(async () => {
     if (!audioRef.current) return;
     // TODO: AudioContext 생성
     if (!audioContextRef.current) {
@@ -39,7 +39,7 @@ export default function useAudioAnalyser(
       // 중단된 AudioContext 활성화
       await audioContextRef.current.resume();
     }
-  };
+  },[audioRef]);
 
   const getFrequencyData = () => {
     // TODO: 주파수별 크기 추출
@@ -77,10 +77,6 @@ export default function useAudioAnalyser(
 
       if (context && context.state !== "closed") {
         void context.close().catch(console.error);
-      }
-
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
       }
       audioContextRef.current = null;
       sourceRef.current = null;

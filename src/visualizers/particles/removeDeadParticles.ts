@@ -1,6 +1,6 @@
 import type { Particle } from "../types";
 
-export default function shouldRemoveParticle(
+export default function removeDeadParticles(
   particles: Particle[],
   width: number,    //Canvas.width
   height: number,   //Canvas.height

@@ -14,6 +14,7 @@ export interface RendererParams {
   ctx: CanvasRenderingContext2D;
   canvas: HTMLCanvasElement;
   data: Uint8Array<ArrayBuffer>;
+  frameScale: number;
   isPlaying?: boolean;
 }
 

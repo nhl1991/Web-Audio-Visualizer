@@ -1,4 +1,7 @@
-import shouldRemoveParticle from "./shouldRemoveParticle";
+/**
+ * 추후 개선 후 추가.
+ */
+import removeDeadParticles from "./removeDeadParticles";
 import type { Particle, VisualizerRenderer } from "../types";
 import updateAndDrawParticles from "./updateAndDrawParticles";
 import createParticle from "./createParticle";
@@ -17,7 +20,7 @@ const particleStore = new WeakMap<HTMLCanvasElement, Particle[]>();
 const rotationStore = new WeakMap<HTMLCanvasElement, number>();
 const ANGULAR_VELOCITY = 0.05;
 
-export const renderRotateRadial: VisualizerRenderer = ({ ctx, canvas, data }) => {
+export const renderRotateRadial: VisualizerRenderer = ({ ctx, canvas, frameScale, data }) => {
   let particles = particleStore.get(canvas);
   let rotation = rotationStore.get(canvas);
   const centerX = canvas.width / 2;
@@ -61,6 +64,6 @@ export const renderRotateRadial: VisualizerRenderer = ({ ctx, canvas, data }) =>
       rotationStore.set(canvas, angle + ANGULAR_VELOCITY);
     }
   }
-  updateAndDrawParticles(particles, ctx);
-  shouldRemoveParticle(particles, canvas.width, canvas.height);
+  updateAndDrawParticles(particles, ctx, frameScale);
+  removeDeadParticles(particles, canvas.width, canvas.height);
 };

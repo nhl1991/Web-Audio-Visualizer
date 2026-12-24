@@ -5,10 +5,12 @@ import { isParticleMode } from "../../lib/isParticleMode";
 export default function ModeSelector({
   visualizerMode,
   setVisualizerMode,
+  isTrailEnabled,
   handleTrailEnabled,
 }: {
   visualizerMode: VisualizerMode;
   setVisualizerMode: React.Dispatch<React.SetStateAction<VisualizerMode>>;
+  isTrailEnabled: boolean;
   handleTrailEnabled: (offset: boolean) => void
 }) {
 //   const isParticleMode = isParticleMode(visualizerMode);
@@ -63,7 +65,7 @@ export default function ModeSelector({
           </li>
         </ul>
         <span>
-          <input id="trail" type="checkbox" name="trail" onChange={(e) => handleTrailEnabled(e.currentTarget.checked)} />
+          <input id="trail" type="checkbox" name="trail" checked={isTrailEnabled} onChange={(e) => handleTrailEnabled(e.currentTarget.checked)} />
           <label htmlFor="trail">Trail</label>
         </span>
         </>

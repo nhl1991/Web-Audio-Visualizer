@@ -4,7 +4,7 @@ interface ProgressBarProps {
   duration: number;
   onSeek: (time: number) => void;
 }
-export default function ProgressBar({
+export default function SeekBar({
   currentTime,
   duration,
   onSeek,

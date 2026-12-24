@@ -10,7 +10,9 @@ import type { VisualizerMode } from "../visualizers/types";
 import { renderers } from "../visualizers";
 import aggregateFrequencyData from "../lib/aggregateFrequencyData";
 import { isParticleMode } from "../lib/isParticleMode";
-
+const TRAIL_DECAY = 0.1;
+const MAX_DELTA_TIME = 0.05;
+const TARGET_FPS = 60;
 interface VisualizerProps {
   getFrequencyData: () => Uint8Array<ArrayBuffer> | undefined;
   getTimeDomainData: () => Uint8Array<ArrayBuffer> | undefined;
@@ -40,21 +42,34 @@ export default function Visualizer({
   };
   useEffect(() => {
     const canvas = canvasRef.current;
+    let previousTimestamp: number | null = null;
     if (!canvas) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const draw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const draw = (timestamp: number) => {
+      if (previousTimestamp === null) {
+        previousTimestamp = timestamp;
+      }
+      const deltaTime = Math.min(
+        (timestamp - previousTimestamp) / 1000,
+        MAX_DELTA_TIME,
+      );
+      const frameScale = deltaTime * TARGET_FPS;
+
       const raw =
         mode === "waveform" ? getTimeDomainData() : getFrequencyData();
 
-      // TODO 1. 이전 프레임 지우기
       if (isParticleMode(mode) && trailEnabled) {
+        const retention = 1 - TRAIL_DECAY;
+        const remainingOpacity = Math.pow(retention, frameScale);
+
+        /** Trail mode */
         ctx.save();
 
         ctx.globalCompositeOperation = "destination-out";
-        ctx.globalAlpha = 0.1;
+        ctx.globalAlpha = 1 - remainingOpacity;
         ctx.fillStyle = "#000000";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -62,29 +77,28 @@ export default function Visualizer({
       } else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      if (raw) {
-        // TODO 2. 막대 너비 계산
 
-        if (raw && raw.length > 0) {
-          const data = aggregateFrequencyData(raw, 32);
-          ctx.save();
-          const isPlaying = getIsPlaying();
-          renderers[mode]({ ctx, canvas, data, isPlaying });
+      if (raw && raw.length > 0) {
+        const data =
+          mode === "waveform" || isParticleMode(mode)
+            ? raw
+            : aggregateFrequencyData(raw, 32);
+        ctx.save();
+        const isPlaying = getIsPlaying();
+        renderers[mode]({ ctx, canvas, data, frameScale, isPlaying });
 
-          ctx.restore();
-        }
+        ctx.restore();
       }
 
-      // TODO 6. 다음 프레임 예약
+      previousTimestamp = timestamp;
       animationRef.current = requestAnimationFrame(draw);
     };
-
-    draw();
+    animationRef.current = requestAnimationFrame(draw);
 
     return () => {
-      // TODO 7. 애니메이션 취소
       if (animationRef.current !== null) {
         cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
       }
     };
   }, [getFrequencyData, getTimeDomainData, getIsPlaying, mode, trailEnabled]);
