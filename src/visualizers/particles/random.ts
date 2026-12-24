@@ -32,7 +32,6 @@ export const renderRandom: VisualizerRenderer = ({
   const bassSum = bassData.reduce((sum, value) => sum + value, 0);
   const bassAverage = bassSum / bassData.length;
   const bassIntensity = bassAverage / 255;
-  const radius = 60;
 
   if (!particles) {
     particles = [];
@@ -58,7 +57,6 @@ export const renderRandom: VisualizerRenderer = ({
     const config: ParticleConfig = {
         centerX,
         centerY,
-        radius,
         speed,
         size,
         color,

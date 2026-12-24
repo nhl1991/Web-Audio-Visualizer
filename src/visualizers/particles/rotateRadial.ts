@@ -30,7 +30,7 @@ export const renderRotateRadial: VisualizerRenderer = ({ ctx, canvas, frameScale
   const bassAverage = bassSum / bassData.length;
   const bassIntensity = bassAverage / 255;
   const spawnCount = Math.ceil(bassIntensity * 30);
-  const radius = 60;
+
   if (!rotation) rotation = 0;
   if (!particles) {
     particles = [];
@@ -51,7 +51,6 @@ export const renderRotateRadial: VisualizerRenderer = ({ ctx, canvas, frameScale
     const config: ParticleConfig = {
       centerX,
       centerY,
-      radius,
       speed,
       size,
       color,

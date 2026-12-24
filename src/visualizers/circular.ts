@@ -4,7 +4,7 @@ export const renderCircular: VisualizerRenderer = ({ ctx, canvas, data }) => {
   const angleStep = Math.PI / data.length;
   const centerX = canvas.width / 2;
   const centerY = canvas.height / 2;
-  const radius = 60;
+  const radius = 180;
   const maxBarHeight = 60;
   ctx.lineWidth = 3;
   ctx.lineCap = "round";

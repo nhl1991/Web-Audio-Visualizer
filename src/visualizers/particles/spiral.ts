@@ -35,14 +35,13 @@ export const renderSpiral: VisualizerRenderer = ({
   const scaledIntensity = getSteppedIntensity(bassIntensity);
   const speed = 2;
   const size = 8;
-  const radius = 30;
+
   const hue = 240 + scaledIntensity * 120 * 1.5;
   const color = `hsl(${hue}, 90%, 60%)`;
 
   const config: ParticleConfig = {
     centerX,
     centerY,
-    radius,
     speed,
     size,
     color,

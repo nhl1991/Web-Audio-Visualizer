@@ -29,8 +29,6 @@ export const renderRadial: VisualizerRenderer = ({
   const centerY = canvas.height / 2;
   const bassIntensity = getBassIntensity(data);
 
-  const radius = 60;
-
   if (!particles) {
     particles = [];
     particleStore.set(canvas, particles);
@@ -58,7 +56,6 @@ export const renderRadial: VisualizerRenderer = ({
       const config: ParticleConfig = {
         centerX,
         centerY,
-        radius,
         speed,
         size,
         color,
